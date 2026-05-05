@@ -1,13 +1,19 @@
 package controller;
 
 import model.User;
-import repository.DataStore;
+import repository.UserRepository;
 
 /**
  * AuthController handles user authentication logic.
- * Follows MVC by returning data instead of printing.
+ * Connects to UserRepository instead of in-memory DataStore.
  */
 public class AuthController {
+    
+    private UserRepository userRepository;
+
+    public AuthController() {
+        this.userRepository = new UserRepository();
+    }
 
     /**
      * Attempts to log in a user with the provided credentials.
@@ -21,13 +27,7 @@ public class AuthController {
             return null;
         }
 
-        // Iterate through all users in the DataStore to find a match
-        for (User user : DataStore.getAllUsers()) {
-            if (user.getUsername().equals(username) && user.getPassword().equals(password)) {
-                return user; // Successful login
-            }
-        }
-        
-        return null; // Login failed
+        // Query the database via the repository
+        return userRepository.findByUsernameAndPassword(username, password);
     }
 }
